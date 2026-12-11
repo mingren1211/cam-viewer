@@ -28,6 +28,12 @@ export const APP_CONFIG = Object.freeze({
   "webrtc": {
     "iceServers": [
       {
+        "urls": "stun:stun.chat.bilibili.com:3478"
+      },
+      {
+        "urls": "stun:stun.hitv.com:3478"
+      },
+      {
         "urls": "stun:stun.l.google.com:19302"
       },
       {
