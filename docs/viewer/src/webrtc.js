@@ -5,11 +5,11 @@ import { getAlternateBrokerUrl } from "./signaling.js";
 import { computeTypicalConnectMs } from "./storage.js";
 import { sanitizeDeviceName } from "./ui.js";
 
-export const DEFAULT_TIMEOUT_SEC = 15;
+export const DEFAULT_TIMEOUT_SEC = 25;
 export const DEFAULT_MAX_ATTEMPTS = 5;
 export const OFFER_RETRY_INTERVAL_MS = 3000;
 export const OFFER_RETRY_WAKING_INTERVAL_MS = 8000;
-export const ICE_ESTABLISH_WATCHDOG_MS = 12_000;
+export const ICE_ESTABLISH_WATCHDOG_MS = 20_000;
 export const COUNTDOWN_REVEAL_AFTER_SEC = 2;
 export const SLOW_HINT_AFTER_SEC = 5;
 export const FIRST_FRAME_FALLBACK_TIMEOUT_MS = 1500;
