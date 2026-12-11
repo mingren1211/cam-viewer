@@ -12,13 +12,13 @@ export const APP_CONFIG = Object.freeze({
     "maxReconnectBackoffMs": 15000,
     "brokers": [
       {
-        "host": "broker.hivemq.com",
-        "wssPort": 8884,
+        "host": "broker.emqx.io",
+        "wssPort": 8084,
         "wssPath": "/mqtt",
         "primary": true
       },
       {
-        "host": "broker.emqx.io",
+        "host": "broker.hivemq.com",
         "wssPort": 8884,
         "wssPath": "/mqtt",
         "primary": false
