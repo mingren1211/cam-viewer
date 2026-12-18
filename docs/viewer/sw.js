@@ -1,4 +1,4 @@
-const CACHE_NAME = "cammonitor-viewer-v9";
+const CACHE_NAME = "cammonitor-viewer-v10";
 const APP_SHELL_URLS = [
   "./",
   "./index.html",
@@ -20,13 +20,11 @@ const APP_SHELL_URLS = [
   "./src/ui.js",
   "./src/logger.js"
 ];
-
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL_URLS)).then(() => self.skipWaiting())
   );
 });
-
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
@@ -35,7 +33,6 @@ self.addEventListener("activate", (event) => {
       .then(() => self.clients.claim())
   );
 });
-
 function isAppCodeRequest(url) {
   return (
     url.pathname.endsWith("/styles.css") ||
@@ -43,13 +40,11 @@ function isAppCodeRequest(url) {
     url.pathname.includes("/src/")
   );
 }
-
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
@@ -64,7 +59,6 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-
   // Network-first for app ES modules & CSS to prevent HTML/JS version skew across deploys
   if (isAppCodeRequest(url)) {
     event.respondWith(
@@ -80,7 +74,6 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-
   // Cache-first (with background revalidate) for version-pinned vendor bundles & icons
   event.respondWith(
     caches.match(request).then((cached) => {
