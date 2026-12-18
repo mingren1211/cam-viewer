@@ -38,6 +38,16 @@ export const APP_CONFIG = Object.freeze({
       },
       {
         "urls": "stun:stun1.l.google.com:19302"
+      },
+      {
+        "urls": "turn:39.104.63.183:3478?transport=udp",
+        "username": "turncam",
+        "credential": "CoIvsQROhqczXWXbgiOw"
+      },
+      {
+        "urls": "turn:39.104.63.183:3478?transport=tcp",
+        "username": "turncam",
+        "credential": "CoIvsQROhqczXWXbgiOw"
       }
     ],
     "video": {
