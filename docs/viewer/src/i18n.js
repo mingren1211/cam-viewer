@@ -2,11 +2,11 @@ export const SUPPORTED_LOCALES = ["en", "zh-Hant", "zh-Hans", "ja"];
 
 export const TRANSLATIONS = {
   en: {
-    app_title: "CamMonitor",
+    app_title: "瑞拉の家",
     app_subtitle: "Encrypted P2P Web Viewer",
     home_cameras_heading: "Monitored Cameras ({count}/{max})",
     home_empty_title: "No Paired Cameras",
-    home_empty_desc: "Tap + Pair Camera to scan a camera's QR code or paste a pairing link.",
+    home_empty_desc: "Tap + at the bottom right to scan a camera's QR code or paste a pairing link.",
     home_pair_camera: "+ Pair Camera",
     home_connect: "Connect",
     home_unpair: "Unpair",
@@ -95,11 +95,11 @@ export const TRANSLATIONS = {
     logs_empty: "No diagnostic logs recorded yet."
   },
   "zh-Hant": {
-    app_title: "CamMonitor",
+    app_title: "瑞拉の家",
     app_subtitle: "點對點加密網頁觀看端",
     home_cameras_heading: "已配對鏡頭 ({count}/{max})",
     home_empty_title: "尚未配對任何鏡頭",
-    home_empty_desc: "點擊「+ 配對鏡頭」掃描鏡頭 QR 碼，或貼上配對連結。",
+    home_empty_desc: "點擊右下角「+」掃描鏡頭 QR 碼，或貼上配對連結。",
     home_pair_camera: "+ 配對鏡頭",
     home_connect: "連線",
     home_unpair: "解除配對",
@@ -188,11 +188,11 @@ export const TRANSLATIONS = {
     logs_empty: "目前尚無診斷記錄。"
   },
   "zh-Hans": {
-    app_title: "CamMonitor",
+    app_title: "瑞拉の家",
     app_subtitle: "端到端加密网页观看端",
     home_cameras_heading: "已配对镜头 ({count}/{max})",
     home_empty_title: "尚未配对任何镜头",
-    home_empty_desc: "点击「+ 配对镜头」扫描镜头二维码，或粘贴配对链接。",
+    home_empty_desc: "点击右下角「+」扫描镜头二维码，或粘贴配对链接。",
     home_pair_camera: "+ 配对镜头",
     home_connect: "连接",
     home_unpair: "取消配对",
@@ -281,11 +281,11 @@ export const TRANSLATIONS = {
     logs_empty: "暂无诊断日志。"
   },
   ja: {
-    app_title: "CamMonitor",
+    app_title: "瑞拉の家",
     app_subtitle: "暗号化 P2P Web ビューアー",
     home_cameras_heading: "ペアリング済みカメラ ({count}/{max})",
     home_empty_title: "ペアリング済みのカメラはありません",
-    home_empty_desc: "「+ カメラをペアリング」をタップして QR コードを読み取るか、リンクを貼り付けてください。",
+    home_empty_desc: "右下の「+」をタップして QR コードを読み取るか、リンクを貼り付けてください。",
     home_pair_camera: "+ カメラをペアリング",
     home_connect: "接続",
     home_unpair: "解除",

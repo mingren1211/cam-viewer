@@ -14,7 +14,6 @@ import {
   detectAndroidBrowser,
   detectDefaultViewerName,
   detectIosSafariBanner,
-  formatBatteryBadge,
   formatRelativeLastConnected
 } from "./ui.js";
 import {
@@ -80,8 +79,6 @@ function applyTranslations() {
     const key = el.getAttribute("data-i18n");
     if (key) el.textContent = t(key);
   }
-  const autoOpt = $("lang-select")?.querySelector('option[value="auto"]');
-  if (autoOpt) autoOpt.textContent = t("home_lang_auto");
   const pasteInput = $("pair-paste-input");
   if (pasteInput) {
     pasteInput.placeholder = t("pair_paste_placeholder", {
@@ -148,6 +145,33 @@ function resetHudAutoHide() {
   }
 }
 
+function renderBatteryIndicator(el, battery) {
+  if (!el) return;
+  const hasPct = battery && typeof battery.pct === "number" && Number.isFinite(battery.pct);
+  const pct = hasPct ? Math.max(0, Math.min(100, Math.round(battery.pct))) : null;
+  const charging = Boolean(battery && battery.charging);
+  const innerW = pct === null ? 0 : Math.max(pct > 0 ? 4 : 0, (34 * pct) / 100);
+  const fill =
+    pct === null
+      ? ""
+      : `<rect x="4.6" y="6.1" width="${innerW.toFixed(2)}" height="11.8" rx="3.3" fill="currentColor"/>`;
+  el.classList.toggle("charging", charging);
+  el.classList.toggle("low", pct !== null && pct <= 20 && !charging);
+  el.setAttribute("aria-label", pct === null ? "镜头电量未知" : `镜头电量 ${pct}%${charging ? "，充电中" : ""}`);
+  el.innerHTML =
+    `<span class="battery-body">` +
+      `<svg class="battery-svg" viewBox="0 0 46 24" aria-hidden="true">` +
+        `<rect x="1.7" y="3.2" width="39.6" height="17.6" rx="5.4" fill="none" stroke="currentColor" stroke-width="2"/>` +
+        `<rect x="43.6" y="8.9" width="2.4" height="6.2" rx="1.2" fill="currentColor" opacity="0.7"/>` +
+        fill +
+      `</svg>` +
+      `<span class="battery-pct${pct !== null && pct >= 75 ? " on-fill" : ""}">${pct === null ? "--" : pct}</span>` +
+    `</span>` +
+    (charging
+      ? `<svg class="battery-bolt" viewBox="0 0 24 24" width="11" height="15" aria-hidden="true"><path d="M13.4 2 5.4 13.6h5.3L9.2 22l8.2-12.2h-5.3L13.4 2Z" fill="currentColor"/></svg>`
+      : "");
+}
+
 function renderViewerHud() {
   const hud = $("viewer-hud");
   const floatingBat = $("floating-battery");
@@ -155,8 +179,7 @@ function renderViewerHud() {
   hud.classList.toggle("hud-hidden", !viewerState.hudVisible);
   if (floatingBat) {
     floatingBat.classList.toggle("hidden", viewerState.hudVisible);
-    const val = formatBatteryBadge(viewerState.battery?.pct, viewerState.battery?.charging);
-    floatingBat.textContent = `📷 ${val}`;
+    renderBatteryIndicator(floatingBat, viewerState.battery);
   }
 
   $("viewer-cam-name").textContent = activeCamera?.name || "Camera";
@@ -176,32 +199,20 @@ function renderViewerHud() {
     statusEl.textContent = t("viewer_status_connecting");
   }
 
-  const batVal = formatBatteryBadge(viewerState.battery?.pct, viewerState.battery?.charging);
-  $("hud-battery-pill").textContent = `📷 ${batVal}`;
+  renderBatteryIndicator($("hud-battery-pill"), viewerState.battery);
 
   const muteBtn = $("ctrl-mute-btn");
   muteBtn.classList.toggle("active", viewerState.audioEnabled);
-  muteBtn.firstChild.textContent = viewerState.audioEnabled ? "🔊 " : "🔇 ";
 
   const torchBtn = $("ctrl-torch-btn");
   torchBtn.classList.toggle("active", viewerState.torchEnabled);
 
   const nightBtn = $("ctrl-night-btn");
-  const nightLabelKey =
-    viewerState.nightMode === "NIGHT"
-      ? "ctrl_night_night"
-      : viewerState.nightMode === "NORMAL"
-      ? "ctrl_night_normal"
-      : "ctrl_night_auto";
-  $("ctrl-night-label").textContent = t(nightLabelKey);
   nightBtn.classList.toggle("active", viewerState.nightMode === "NIGHT");
   nightBtn.classList.toggle("night-active", viewerState.isNightActive);
 
-  $("ctrl-fit-label").textContent = t(viewerState.fitMode === "fill" ? "ctrl_fill" : "ctrl_fit");
-
   const pttBtn = $("ctrl-ptt-btn");
   pttBtn.classList.toggle("transmitting", viewerState.isPttActive);
-  $("ctrl-ptt-label").textContent = t(viewerState.isPttActive ? "ctrl_ptt_active" : "ctrl_ptt_idle");
 }
 
 function renderCenterOverlay() {
@@ -367,15 +378,66 @@ function renderCenterOverlay() {
   card.replaceChildren(...nodes);
 }
 
+const LONG_PRESS_MS = 620;
+
+/** 卡片手势：轻点连接，长按（约 0.6s）弹出取消配对 */
+function attachCardGestures(el, onTap, onLongPress) {
+  let timer = null;
+  let holdTimer = null;
+  let startX = 0;
+  let startY = 0;
+  let longPressFired = false;
+
+  const clearTimers = () => {
+    clearTimeout(timer);
+    clearTimeout(holdTimer);
+    timer = null;
+    holdTimer = null;
+    el.classList.remove("holding");
+  };
+
+  el.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    longPressFired = false;
+    startX = e.clientX;
+    startY = e.clientY;
+    holdTimer = setTimeout(() => el.classList.add("holding"), 140);
+    timer = setTimeout(() => {
+      longPressFired = true;
+      clearTimers();
+      onLongPress();
+    }, LONG_PRESS_MS);
+  });
+
+  el.addEventListener("pointermove", (e) => {
+    if (!timer) return;
+    if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+      clearTimers();
+    }
+  });
+
+  el.addEventListener("pointerup", clearTimers);
+  el.addEventListener("pointercancel", clearTimers);
+  el.addEventListener("pointerleave", clearTimers);
+
+  el.addEventListener("click", (e) => {
+    if (longPressFired) {
+      longPressFired = false;
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    onTap();
+  });
+
+  el.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+
 async function renderHome() {
   const identity = await storage.getOrCreateIdentity(detectDefaultViewerName());
   $("viewer-name-display").textContent = identity.deviceName;
 
   const cameras = await storage.listCameras();
-  $("cameras-heading").textContent = t("home_cameras_heading", {
-    count: cameras.length,
-    max: MAX_PAIRED_CAMERAS
-  });
   const listEl = $("camera-list");
   const emptyEl = $("empty-state");
   listEl.replaceChildren();
@@ -386,26 +448,25 @@ async function renderHome() {
     emptyEl.classList.add("hidden");
     const now = Date.now();
     for (const cam of cameras) {
-      const card = createEl("div", "camera-card");
-      const info = createEl("div", "camera-card-info");
+      const card = createEl("button", "camera-card");
+      card.type = "button";
+      card.dataset.deviceId = cam.deviceId;
+
+      const icon = createEl("span", "camera-card-icon");
+      icon.innerHTML =
+        '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<rect x="3" y="6.5" width="12.5" height="11" rx="3"/>' +
+        '<path d="M15.5 10.8l4.2-2.4a.7.7 0 0 1 1.05.6v5.9a.7.7 0 0 1-1.05.6l-4.2-2.4"/>' +
+        "</svg>";
+
+      const info = createEl("span", "camera-card-info");
       info.append(
-        createEl("div", "camera-card-name", cam.name),
-        createEl("div", "camera-card-sub", formatRelativeLastConnected(cam.lastConnectedAt, now, t))
+        createEl("span", "camera-card-name", cam.name),
+        createEl("span", "camera-card-sub", formatRelativeLastConnected(cam.lastConnectedAt, now, t))
       );
 
-      const actions = createEl("div", "camera-card-actions");
-      const unpairBtn = createActionButton("btn-danger-ghost", t("home_unpair"), (e) => {
-        e.stopPropagation();
-        openUnpairModal(cam);
-      });
-      const connectBtn = createActionButton("btn-tonal", `${t("home_connect")} ▶`, (e) => {
-        e.stopPropagation();
-        openViewer(cam);
-      });
-      actions.append(unpairBtn, connectBtn);
-
-      card.append(info, actions);
-      card.addEventListener("click", () => openViewer(cam));
+      card.append(icon, info);
+      attachCardGestures(card, () => openViewer(cam), () => openUnpairModal(cam));
       listEl.appendChild(card);
     }
   }
@@ -512,10 +573,6 @@ function openViewer(cam) {
           break;
         case "FPS_REPORT":
           viewerState.fps = cmd.fps;
-          renderViewerHud();
-          break;
-        case "RENAME":
-          activeCamera.name = cmd.name;
           renderViewerHud();
           break;
         default:
@@ -710,21 +767,12 @@ function renderLogs() {
 }
 
 function wireEvents() {
-  $("lang-select").addEventListener("change", async (e) => {
-    const val = e.target.value;
-    await storage.setSetting("locale", val);
-    locale = resolveLocale(val === "auto" ? null : val);
-    t = createTranslator(locale);
-    applyTranslations();
-    await renderHome();
-  });
-
   $("ios-pwa-dismiss-btn").addEventListener("click", async () => {
     await storage.setSetting("ios_pwa_banner_dismissed", true);
     $("ios-pwa-banner").classList.add("hidden");
   });
 
-  $("rename-viewer-btn").addEventListener("click", async () => {
+  $("viewer-name-btn").addEventListener("click", async () => {
     const id = await storage.getOrCreateIdentity();
     $("rename-input").value = id.deviceName;
     $("rename-modal").classList.remove("hidden");
@@ -831,12 +879,6 @@ function wireEvents() {
     resetHudAutoHide();
   });
 
-  $("ctrl-rotate-btn").addEventListener("click", () => {
-    viewerState.rotationDeg = (viewerState.rotationDeg + 90) % 360;
-    syncVideoLayout();
-    resetHudAutoHide();
-  });
-
   $("ctrl-fit-btn").addEventListener("click", () => {
     viewerState.fitMode = viewerState.fitMode === "fit" ? "fill" : "fit";
     syncVideoLayout();
@@ -921,8 +963,6 @@ async function bootstrap() {
   const savedLocalePref = await storage.getSetting("locale", "auto");
   locale = resolveLocale(savedLocalePref === "auto" ? null : savedLocalePref);
   t = createTranslator(locale);
-  const langSelect = $("lang-select");
-  if (langSelect) langSelect.value = savedLocalePref || "auto";
   applyTranslations();
   wireEvents();
 

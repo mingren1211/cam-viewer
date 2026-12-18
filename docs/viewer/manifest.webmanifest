@@ -1,13 +1,13 @@
 {
-  "name": "CamMonitor Viewer",
-  "short_name": "CamMonitor",
-  "description": "Private, zero-account end-to-end encrypted camera viewer for CamMonitor.",
+  "name": "瑞拉の家",
+  "short_name": "瑞拉の家",
+  "description": "瑞拉の家 · 加密摄像头观看端",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#121212",
-  "background_color": "#121212",
+  "theme_color": "#FFF6EA",
+  "background_color": "#FFF6EA",
   "icons": [
     {
       "src": "./icons/icon-192.png",

@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#121212">
+  <meta name="theme-color" content="#FFF6EA">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="CamMonitor">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="瑞拉の家">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; connect-src wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084; media-src 'self' mediastream: blob:;">
-  <title>CamMonitor Web Viewer</title>
+  <title>瑞拉の家</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -18,24 +18,21 @@
 </head>
 <body>
   <!-- Home View -->
-  <div id="home-view">
+  <div id="home-view" class="home-view">
     <header class="app-header">
       <div class="brand">
-        <img src="./icons/icon-192.png" alt="CamMonitor">
-        <div>
-          <div class="brand-title" data-i18n="app_title">CamMonitor</div>
-          <div class="brand-sub" data-i18n="app_subtitle">Encrypted P2P Web Viewer</div>
-        </div>
+        <img class="brand-logo" src="./icons/icon-192.png" alt="瑞拉の家">
+        <div class="brand-title" data-i18n="app_title">瑞拉の家</div>
       </div>
       <div class="header-actions">
-        <select id="lang-select" class="icon-pill" aria-label="Language">
-          <option value="auto">Auto</option>
-          <option value="en">English</option>
-          <option value="zh-Hant">繁體中文</option>
-          <option value="zh-Hans">简体中文</option>
-          <option value="ja">日本語</option>
-        </select>
-        <button id="open-logs-btn" class="icon-pill" type="button" data-i18n="home_logs_btn">Logs</button>
+        <button id="open-logs-btn" class="icon-btn" type="button" aria-label="日志">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
+            <path d="M14 3v5h5"/>
+            <path d="M9 13h6"/>
+            <path d="M9 17h4"/>
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -49,25 +46,36 @@
         <button id="ios-pwa-dismiss-btn" class="banner-dismiss" type="button" data-i18n="ios_pwa_dismiss">Dismiss</button>
       </div>
 
-      <div class="identity-bar">
-        <div class="identity-meta">
-          <span class="muted" data-i18n="home_viewer_name_label">Viewer Name:</span>
-          <strong id="viewer-name-display">—</strong>
-        </div>
-        <button id="rename-viewer-btn" class="btn-outline" type="button" data-i18n="home_edit_name">Rename</button>
-      </div>
-
-      <div class="section-header">
-        <div id="cameras-heading" class="section-title">Monitored Cameras (0/8)</div>
-        <button id="open-pair-btn" class="btn-primary" type="button" data-i18n="home_pair_camera">+ Pair Camera</button>
+      <div class="viewer-chip-row">
+        <button id="viewer-name-btn" class="viewer-chip" type="button" aria-label="修改观看端名称">
+          <span id="viewer-name-display">—</span>
+          <svg class="viewer-chip-pencil" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3Z"/>
+            <path d="M13.5 6.5l3 3"/>
+          </svg>
+        </button>
       </div>
 
       <div id="camera-list" class="camera-list"></div>
+
       <div id="empty-state" class="empty-card hidden">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="6.5" width="12.5" height="11" rx="3"/>
+            <path d="M15.5 10.8l4.2-2.4a.7.7 0 0 1 1.05.6v5.9a.7.7 0 0 1-1.05.6l-4.2-2.4"/>
+          </svg>
+        </div>
         <strong data-i18n="home_empty_title">No Paired Cameras</strong>
-        <span class="muted" data-i18n="home_empty_desc">Tap + Pair Camera to scan a camera's QR code or paste a pairing link.</span>
+        <span class="muted" data-i18n="home_empty_desc">Tap + to scan a camera's QR code or paste a pairing link.</span>
       </div>
     </main>
+
+    <button id="open-pair-btn" class="fab" type="button" aria-label="配对镜头">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14"/>
+        <path d="M5 12h14"/>
+      </svg>
+    </button>
   </div>
 
   <!-- Live Viewer View -->
@@ -76,11 +84,14 @@
       <video id="remote-video" autoplay playsinline muted></video>
     </div>
 
-    <div id="floating-battery" class="floating-battery hidden">📷 --%</div>
+    <div id="floating-battery" class="floating-battery battery-indicator hidden" role="img" aria-label="镜头电量"></div>
 
     <div id="viewer-hud" class="viewer-hud">
       <div class="hud-bar">
-        <button id="viewer-back-btn" class="ctrl-btn" type="button">← <span data-i18n="action_back">Back</span></button>
+        <button id="viewer-back-btn" class="ctrl-btn hud-back" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <span data-i18n="action_back">Back</span>
+        </button>
         <div class="hud-title-group">
           <div id="viewer-cam-name" class="hud-cam-name">Camera</div>
           <div class="hud-status-row">
@@ -89,18 +100,62 @@
           </div>
         </div>
         <div class="hud-actions-right">
-          <span id="hud-battery-pill" class="icon-pill">📷 --%</span>
+          <span id="hud-battery-pill" class="battery-indicator" role="img" aria-label="镜头电量"></span>
         </div>
       </div>
 
       <div class="hud-bar hud-bottom">
-        <button id="ctrl-mute-btn" class="ctrl-btn" type="button">🔇 <span data-i18n="ctrl_mute">Audio</span></button>
-        <button id="ctrl-torch-btn" class="ctrl-btn" type="button">🔦 <span data-i18n="ctrl_torch">Torch</span></button>
-        <button id="ctrl-night-btn" class="ctrl-btn" type="button">🌙 <span id="ctrl-night-label">Auto</span></button>
-        <button id="ctrl-rotate-btn" class="ctrl-btn" type="button">⟳ <span data-i18n="ctrl_rotate">Rotate</span></button>
-        <button id="ctrl-fit-btn" class="ctrl-btn" type="button">⛶ <span id="ctrl-fit-label">Fit</span></button>
-        <button id="ctrl-ptt-btn" class="ptt-btn" type="button">🎙️ <span id="ctrl-ptt-label">Hold to Talk</span></button>
-        <button id="ctrl-fullscreen-btn" class="ctrl-btn" type="button">⛶ <span data-i18n="ctrl_fullscreen">Fullscreen</span></button>
+        <button id="ctrl-mute-btn" class="ctrl-btn ctrl-icon" type="button" aria-label="声音">
+          <svg class="ico ico-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+            <path d="M22 9l-5 5"/>
+            <path d="M17 9l5 5"/>
+          </svg>
+          <svg class="ico ico-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+          </svg>
+        </button>
+        <button id="ctrl-ptt-btn" class="ptt-btn ptt-icon" type="button" aria-label="按住对讲">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2.5" width="6" height="11" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0"/>
+            <path d="M12 18v3.5"/>
+          </svg>
+        </button>
+        <button id="ctrl-torch-btn" class="ctrl-btn ctrl-icon" type="button" aria-label="闪光灯">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <g transform="rotate(40 12 12)">
+              <rect x="8" y="5.4" width="8" height="4.6" rx="1.8"/>
+              <path d="M9.7 10v9a1.3 1.3 0 0 0 1.3 1.3h2a1.3 1.3 0 0 0 1.3-1.3v-9"/>
+              <path d="M12 2.2v1.7"/>
+              <path d="M8 3l1 1.2"/>
+              <path d="M16 3l-1 1.2"/>
+            </g>
+          </svg>
+        </button>
+        <button id="ctrl-night-btn" class="ctrl-btn ctrl-icon" type="button" aria-label="夜间模式">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>
+          </svg>
+        </button>
+        <button id="ctrl-fit-btn" class="ctrl-btn ctrl-icon" type="button" aria-label="适应画面">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6"/>
+            <path d="M9 21H3v-6"/>
+            <path d="M21 3l-7 7"/>
+            <path d="M3 21l7-7"/>
+          </svg>
+        </button>
+        <button id="ctrl-fullscreen-btn" class="ctrl-btn ctrl-icon" type="button" aria-label="全屏">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
+            <path d="M21 8V5a2 2 0 0 0-2-2h-3"/>
+            <path d="M3 16v3a2 2 0 0 0 2 2h3"/>
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
+          </svg>
+        </button>
       </div>
     </div>
 
